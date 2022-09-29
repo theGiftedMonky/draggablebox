@@ -10,6 +10,7 @@ import Widget from './widget';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import '../styles/draggableBox.scss';
+import { searchObject } from '../helpers/object';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 const originalItems = ["a", "b", "c"];
@@ -31,7 +32,7 @@ const DraggableBox = (): JSX.Element => {
   const [items, setItems] = useState(originalItems);
   const [isEditable, setIsEditable] = useState(false);
   const [layouts, setLayouts] = useState(
-    getFromLS("layouts") || initialLayouts
+    getFromLS("current") || initialLayouts
   );
 
   const onLayoutChange = (_: any, allLayouts: any) => {
@@ -39,11 +40,20 @@ const DraggableBox = (): JSX.Element => {
   };
 
   const onLayoutSave = () => {
-    saveToLS("layouts", layouts);
+    saveToLS("default", layouts);
   };
 
   const toggleEditable = () => {
+    // AutoSave Layout.
+    if (isEditable) {      
+      onLayoutSave();
+    }
     setIsEditable(!isEditable);
+  }
+
+  const onRemoveItem = (itemId: string) => {
+    const newItemList = items.filter((i: any) => i !== itemId);
+    setItems(newItemList);
   }
 
   const handleAddWidget = () => {
@@ -73,15 +83,23 @@ const DraggableBox = (): JSX.Element => {
         >       
           {
             items.map((key) => {
-              return (
-                <div
-                  key={key}
-                  className='widget item'
-                  data-grid={{ w: 3, h: 2, x: 0, y: Infinity }}
-                >
-                  <Widget id={key} Component={componentList[key]} />
-                </div>
-              )
+              const layoutConfig = searchObject('i', key, layouts.lg);
+              if (layoutConfig.length ) {
+                return (
+                  <div
+                    key={key}
+                    className='widget item'
+                    data-grid={{ w: 3, h: 2, x: 0, y: Infinity }}
+                  >
+                    <Widget
+                      id={key}
+                      Component={componentList[key]}
+                      onRemoveItem={onRemoveItem}
+                      editable={isEditable}
+                    />
+                  </div>
+                )
+              }
             })
           }
       </ResponsiveGridLayout>
@@ -95,20 +113,21 @@ function getFromLS(key: string) {
   let ls: any = {};
   if (localStorage) {
     try {
-      const _storage = localStorage.getItem("rgl-8") as string;
+      const _storage = localStorage.getItem(key) as string;
       ls = JSON.parse(_storage) || {};
     } catch (e) {}
   }
-  return ls[key];
+  return ls['layout'];
 }
 
 function saveToLS(key: string, value: any) {
   if (localStorage) {
-    global.localStorage.setItem(
-      "demo",
-      JSON.stringify({
-        [key]: value
-      })
-    );
+    localStorage[key] = JSON.stringify({
+      'layout': value
+    });
+
+    localStorage['current'] = JSON.stringify({
+      'layout': value
+    });
   }
 }
