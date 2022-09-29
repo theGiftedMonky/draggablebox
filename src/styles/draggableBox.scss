@@ -1,4 +1,21 @@
 .draggableBox {
+  display: flex;
+  flex-flow: row nowrap;
+
+  .sidebar {
+    width: 20%;
+
+    .button-box {
+      display: flex;
+      flex-flow: column nowrap;
+
+      > button {
+        align-self: flex-start;
+        display: flex;
+        margin-bottom: 12px;
+      }
+    }
+  }
 
   .layout {
     background-color: #ddd;
@@ -6,12 +23,58 @@
     position: relative;
     top: 75px;
     width: 80%;
-    height: 802px;
+    min-height: 802px;
     border: 1px solid #666; 
   }
 
   .item {
     background-color: #fff;
     border: 1px solid #fab714;
+  }
+
+  .saved-layout-list {
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .layout-item {
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition-property: opacity;
+
+      &:hover,
+      &:active {
+        transition-property: opacity;
+        opacity: .75;
+      }
+    }
+  }
+}
+
+.saveLayout {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+
+  fieldset {
+    padding: 15px 20px;
+    background-color: #888;
+    border: 0;
+    display: flex;
+    flex-flow: column nowrap;
+    height: 100px;
+    width: 300px;
+
+    label {
+      color: #fff;
+      font-family: sans-serif;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    input {
+      outline: 0;
+      margin-bottom: 12px;
+    }
   }
 }

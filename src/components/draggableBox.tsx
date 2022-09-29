@@ -1,7 +1,8 @@
 // References: https://codesandbox.io/s/dg3tj?file=/src/Content.js:1008-1084
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from "react-grid-layout";
+import Modal from '@mui/material/Modal';
 import BarChart from './widgets/barChart';
 import GaugeChart from './widgets/gaugeChart';
 import LineChart from './widgets/lineChart';
@@ -31,23 +32,22 @@ const componentList: any = {
 const DraggableBox = (): JSX.Element => {
   const [items, setItems] = useState(originalItems);
   const [isEditable, setIsEditable] = useState(false);
+  const [savedLayouts, setSavedLayouts] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
   const [layouts, setLayouts] = useState(
     getFromLS("current") || initialLayouts
   );
+  const inputRef: any = useRef();
 
   const onLayoutChange = (_: any, allLayouts: any) => {
     setLayouts(allLayouts);
   };
 
   const onLayoutSave = () => {
-    saveToLS("default", layouts);
+    setOpen(true);
   };
 
   const toggleEditable = () => {
-    // AutoSave Layout.
-    if (isEditable) {      
-      onLayoutSave();
-    }
     setIsEditable(!isEditable);
   }
 
@@ -56,22 +56,65 @@ const DraggableBox = (): JSX.Element => {
     setItems(newItemList);
   }
 
+  const handleModalClose = () => setOpen(false);
+  const handleNewLayoutSave = () => {
+    const { value } = inputRef.current;
+    if (value.length) {
+      saveToLS(value, layouts);
+    }
+    setOpen(false);
+  }
+
   const handleAddWidget = () => {
 
   }
 
+  const handlLoadSavedLayout = (e: any) => {
+    const { dataset } = e.target;
+    const { key } = dataset;
+    const layouts = getFromLS(key);
+    setLayouts(layouts);
+  }
+
+  useEffect(() => {
+    const layoutList = getAllLayouts();
+    setSavedLayouts(layoutList);
+  }, [open]);
+
   return (
     <div className='draggableBox'>
-      <button onClick={toggleEditable}>{isEditable ? 'Save Edit' : 'Edit' }</button>
-      {
-        isEditable ? (
-          <>
-              <button onClick={handleAddWidget}>Add Widget</button>
-              <button onClick={onLayoutSave}>Save Layout</button>
-          </>
-        ) : null
-      }
-      
+    
+      <section className='sidebar'>
+        <div className='button-box'>
+          <button onClick={toggleEditable}>{isEditable ? 'Save Edit' : 'Edit' }</button>
+          {
+            isEditable ? (
+              <>
+                  <button onClick={handleAddWidget}>Add Widget</button>
+                  <button onClick={onLayoutSave}>Save Layout</button>
+              </>
+            ) : null
+          }
+        </div>
+        <div className='saved-layout-list'>
+          <h2>Your Saved Layouts</h2>
+          {
+            savedLayouts.map((layout: any, index: number) => {
+              return  (
+                <div
+                  className='layout-item' 
+                  key={index}
+                  onClick={handlLoadSavedLayout}
+                  data-key={layout}
+                >                  
+                  {layout}
+                </div>
+              )
+            })
+          }
+        </div>
+      </section>
+
       <ResponsiveGridLayout
           className="layout"
           layouts={layouts}
@@ -103,6 +146,24 @@ const DraggableBox = (): JSX.Element => {
             })
           }
       </ResponsiveGridLayout>
+
+      <Modal
+        open={open}
+        onClose={handleModalClose}
+        className='saveLayout'
+      >
+        <fieldset>
+          <label htmlFor='layout-name'>Save Layout</label>
+          <input
+            name="layout-name"
+            id='layout-name'
+            className='layout-name'
+            placeholder='Layout Name'
+            ref={inputRef}
+          />
+          <button onClick={handleNewLayoutSave}>Save Layout</button>
+        </fieldset>
+      </Modal>
     </div>
   )
 }
@@ -130,4 +191,25 @@ function saveToLS(key: string, value: any) {
       'layout': value
     });
   }
+}
+
+function getAllLayouts(): any[] {
+  const layouts: any[] = [];
+  if (localStorage) {
+    try {
+      const items = Object.keys(localStorage);
+      for (let key in items) {
+        const _key = items[key];
+        if (_key !== 'current') {
+          let storageValue: any = localStorage.getItem(_key);
+          storageValue = JSON.parse(storageValue);
+          if (storageValue.layout) {
+            layouts.push(_key);
+          }
+        }
+      }
+      
+    } catch (e) {}
+  }
+  return layouts;
 }
