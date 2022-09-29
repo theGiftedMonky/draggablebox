@@ -1,4 +1,4 @@
-import '../styles/charts/gaugeChart.scss';
+import '../../styles/charts/gaugeChart.scss';
 
 const GaugeChart = (): JSX.Element => {
   return (

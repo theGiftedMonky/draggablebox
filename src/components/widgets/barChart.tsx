@@ -1,4 +1,4 @@
-import '../styles/charts/barChart.scss';
+import '../../styles/charts/barChart.scss';
 
 const BarChart = (): JSX.Element => {
   return (

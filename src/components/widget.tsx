@@ -1,17 +1,19 @@
-// const widgetNames = {
-//   a: 'Line Chart',
-//   b: 'Gauge Chart',
-//   c: 'Bar Chart',
-// }
+const widgetNames: any = {
+  a: 'Line Chart',
+  b: 'Gauge Chart',
+  c: 'Bar Chart',
+}
 
 interface WidgetProps {
-  // id: any,
+  id: any,
   Component: any,
 }
 
-const Widget = ( {  Component}: WidgetProps): JSX.Element => {
+const Widget = ( {  id, Component}: WidgetProps): JSX.Element => {
+  
   return (
     <div className='widget'>
+      <h1>{widgetNames[id]}</h1>
       <Component />
     </div>
   )

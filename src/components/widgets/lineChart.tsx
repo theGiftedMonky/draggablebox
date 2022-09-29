@@ -1,4 +1,4 @@
-import '../styles/charts/lineChart.scss';
+import '../../styles/charts/lineChart.scss';
 
 const LineChart = (): JSX.Element => {
   return (
