@@ -1,0 +1,12 @@
+*,
+*:after,
+*:before {
+	box-sizing: inherit;
+  transition-duration: .25s;
+  transition-property: none;
+  transition-timing-function: ease;
+}
+
+// body {
+//   background: #ddd;
+// }
