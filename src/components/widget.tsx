@@ -1,14 +1,8 @@
 import { IconButton } from '@mui/material';
 import { Close } from '@mui/icons-material';
+import { chartNames } from '../chartConfig';
 
 import '../styles/widget.scss';
-
-const widgetNames: any = {
-  'area-chart': 'Area Chart',
-  'bar-chart': 'Bar Chart',
-  'gauge-chart': 'Gauge Chart',
-  'line-chart': 'Line Chart'
-}
 
 interface WidgetProps {
   id: any;
@@ -30,7 +24,7 @@ const Widget = ( {  id, Component, onRemoveItem, editable}: WidgetProps): JSX.El
           </div>
         ) : null
       }
-      <h1>{widgetNames[id]}</h1>
+      <h1>{chartNames[id]}</h1>
       <Component />
     </div>
   )

@@ -45,8 +45,33 @@
       &:hover,
       &:active {
         transition-property: opacity;
-        opacity: .75;
+        opacity: .5;
       }
+    }
+  }
+}
+
+.available-charts {
+  h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .available-item {
+    margin-bottom: 5px;
+    cursor: pointer;
+    transition-property: opacity;
+    font-size: 15px;
+
+    &:hover,
+    &:active {
+      transition-property: opacity;
+      opacity: .5;
+    }
+
+    &.disabled {
+      cursor:auto;
+      opacity: 0.25 !important;
     }
   }
 }

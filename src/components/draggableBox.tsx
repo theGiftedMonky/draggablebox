@@ -1,13 +1,10 @@
 // References: https://codesandbox.io/s/dg3tj?file=/src/Content.js:1008-1084
 // https://react-grid-layout.github.io/react-grid-layout/examples/6-dynamic-add-remove.html
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from "react-grid-layout";
+import { initialLayouts, originalItems, componentList, availableChartList } from '../chartConfig';
 import Modal from '@mui/material/Modal';
-import BarChart from './widgets/barChart';
-import GaugeChart from './widgets/gaugeChart';
-import LineChart from './widgets/lineChart';
-import AreaChart from './widgets/areaChart';
 import Widget from './widget';
 
 import 'react-grid-layout/css/styles.css';
@@ -16,22 +13,6 @@ import '../styles/draggableBox.scss';
 import { searchObject } from '../helpers/object';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
-const originalItems = ["area-chart", "bar-chart", "gauge-chart"];
-const initialLayouts = {
-  lg: [
-    { w: 6, h: 3, x: 0, y: 0, i: "area-chart", moved: false, static: false },
-    { w: 4, h: 3, x: 9, y: 0, i: "bar-chart", moved: false, static: false },
-    { w: 2, h: 3, x: 6, y: 0, i: "gauge-chart", moved: false, static: false },
-    { w: 3, h: 3, x: 6, y: 0, i: "line-chart", moved: false, static: false },
-  ]
-};
-
-const componentList: any = {
-  'area-chart': AreaChart,
-  'bar-chart': BarChart,
-  'gauge-chart': GaugeChart,
-  'line-chart': LineChart,
-};
 
 const DraggableBox = (): JSX.Element => {
   const [items, setItems] = useState(
@@ -45,6 +26,14 @@ const DraggableBox = (): JSX.Element => {
   const [isEditable, setIsEditable] = useState(false);
   const [open, setOpen] = useState(false);
   const inputRef: any = useRef();
+
+  const chartList = useMemo(() => {
+    return availableChartList();
+  }, []);
+
+  const itemsList = useMemo(() => {
+    return items;
+  }, [items]);
 
   const onLayoutChange = (_: any, allLayouts: any) => {
     setLayouts(allLayouts);
@@ -85,13 +74,10 @@ const DraggableBox = (): JSX.Element => {
     
     // Load new layouts.
     const layouts = getFromLS(key);
-    // console.log(layouts);
     setLayouts(layouts);
     saveDefaultLS('current', {'layout': layouts});
 
-    // // Load new items.
     const _items = getFromLS(itemsKey, false);
-    // console.log(_items);
     setItems(_items);
     saveDefaultLS('current-items', {'items': _items});
   }
@@ -99,45 +85,86 @@ const DraggableBox = (): JSX.Element => {
   useEffect(() => {
     const layoutList = getAllLayouts();
     setSavedLayouts(layoutList);
-  }, [open]);
+  }, [open, layouts]);
 
-  const handleAddWidget = () => {
+  const handleAddWidget = useCallback((e: any) => {
+    const { dataset } = e.target;
+    const { layout, item } = dataset;
+    const _layout = JSON.parse(layout);
 
-  }
+    const baseItems = items;
+    let baseLayouts = { ...layouts };
+
+    baseItems.push(item);
+    baseLayouts.lg.push(_layout);
+
+    setItems(baseItems);
+    setLayouts(baseLayouts);  
+  }, [layouts, items]);
   
   return (
     <div className='draggableBox'>
-    
+
       <section className='sidebar'>
         <div className='button-box'>
           <button onClick={toggleEditable}>{isEditable ? 'Save Edit' : 'Edit' }</button>
           {
             isEditable ? (
-              <>
-                  {/* <button onClick={handleAddWidget}>Add Widget</button> */}
-                  <button onClick={onLayoutSave}>Save Layout</button>
-              </>
+              <button onClick={onLayoutSave}>Save Layout</button>
             ) : null
           }
         </div>
-        <div className='saved-layout-list'>
-          <h2>Saved Layouts</h2>
-          {
-            savedLayouts.map((layout: any, index: number) => {
-              return  (
-                <div
-                  className='layout-item' 
-                  key={index}
-                  onClick={handlLoadSavedLayout}
-                  data-key={layout}
-                  data-items-key={`${layout}-items`}
-                >                  
-                  {layout}
-                </div>
-              )
-            })
-          }
-        </div>
+
+        {
+          savedLayouts.length && isEditable ? (
+            <div className='saved-layout-list'>
+              <h2>Saved Layouts</h2>
+              {
+                savedLayouts.map((layout: any, index: number) => {
+                  return  (
+                    <div
+                      className='layout-item' 
+                      key={index}
+                      onClick={handlLoadSavedLayout}
+                      data-key={layout}
+                      data-items-key={`${layout}-items`}
+                    >                  
+                      {layout}
+                    </div>
+                  )
+                })
+              }
+            </div>
+          ) : null
+        }
+        
+        {
+          Object.keys(chartList).length && isEditable ? (
+            <div className='available-charts'>
+              <h2>Avaliable Charts</h2>
+              {
+                Object.keys(chartList).map((chart: any, index: number) => {
+                  const list: any = chartList;
+                  const _chart = list[chart];
+                  const _itemId = _chart.i;
+                  const inUse = items.indexOf(_itemId) !== -1;
+                  const _class = inUse ? 'available-item disabled' : 'available-item';
+                  return (
+                    <div
+                      className={_class}
+                      key={index}
+                      data-layout={JSON.stringify(_chart)}
+                      data-item={_itemId}
+                      onClick={handleAddWidget}
+                    >
+                      {chart}
+                    </div>
+                  )
+                })
+              }
+            </div>
+          ) : null
+        }        
       </section>
 
       <ResponsiveGridLayout
@@ -151,9 +178,7 @@ const DraggableBox = (): JSX.Element => {
         >       
           {
             items.map((key: any) => {
-              console.log(key);
               const layoutConfig = searchObject('i', key, layouts.lg);
-              console.log(layoutConfig);
               if (layoutConfig.length ) {
                 return (
                   <div
