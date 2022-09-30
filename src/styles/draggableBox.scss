@@ -3,7 +3,7 @@
   flex-flow: row nowrap;
 
   .sidebar {
-    width: 20%;
+    width: 15%;
 
     .button-box {
       display: flex;
@@ -22,18 +22,17 @@
     margin: 0 auto;
     position: relative;
     top: 75px;
-    width: 80%;
-    min-height: 802px;
-    border: 1px solid #666; 
+    width: 85%;
+    height: auto;
   }
 
   .item {
     background-color: #fff;
-    border: 1px solid #fab714;
   }
 
   .saved-layout-list {
     h2 {
+      font-size: 18px;
       margin-bottom: 10px;
     }
 
@@ -41,6 +40,7 @@
       margin-bottom: 5px;
       cursor: pointer;
       transition-property: opacity;
+      font-size: 15px;
 
       &:hover,
       &:active {
@@ -58,7 +58,7 @@
 
   fieldset {
     padding: 15px 20px;
-    background-color: #888;
+    background-color: rgb(170, 169, 169);
     border: 0;
     display: flex;
     flex-flow: column nowrap;
@@ -75,6 +75,8 @@
     input {
       outline: 0;
       margin-bottom: 12px;
+      padding: 5px 8px;
+      width: 150px;
     }
   }
 }

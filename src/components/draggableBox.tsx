@@ -30,13 +30,16 @@ const componentList: any = {
 };
 
 const DraggableBox = (): JSX.Element => {
-  const [items, setItems] = useState(originalItems);
-  const [isEditable, setIsEditable] = useState(false);
-  const [savedLayouts, setSavedLayouts] = useState<any[]>([]);
-  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState(
+    getFromLS("current-items", false) || originalItems
+  );
   const [layouts, setLayouts] = useState(
     getFromLS("current") || initialLayouts
   );
+
+  const [savedLayouts, setSavedLayouts] = useState<any[]>([]);
+  const [isEditable, setIsEditable] = useState(false);
+  const [open, setOpen] = useState(false);
   const inputRef: any = useRef();
 
   const onLayoutChange = (_: any, allLayouts: any) => {
@@ -48,7 +51,13 @@ const DraggableBox = (): JSX.Element => {
   };
 
   const toggleEditable = () => {
+    const _isEditiable = isEditable;
     setIsEditable(!isEditable);
+    if (_isEditiable) {
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    }
   }
 
   const onRemoveItem = (itemId: string) => {
@@ -61,26 +70,40 @@ const DraggableBox = (): JSX.Element => {
     const { value } = inputRef.current;
     if (value.length) {
       saveToLS(value, layouts);
+      saveToLS(`${value}-items`, items, false);
     }
     setOpen(false);
-  }
-
-  const handleAddWidget = () => {
-
-  }
+  }  
 
   const handlLoadSavedLayout = (e: any) => {
     const { dataset } = e.target;
-    const { key } = dataset;
+    const { key, itemsKey } = dataset;
+    
+    // Load new layouts.
     const layouts = getFromLS(key);
+    // console.log(layouts);
     setLayouts(layouts);
+    saveDefaultLS('current', {'layout': layouts});
+
+    // // Load new items.
+    const _items = getFromLS(itemsKey, false);
+    // console.log(_items);
+    setItems(_items);
+    saveDefaultLS('current-items', {'items': _items});
   }
 
   useEffect(() => {
     const layoutList = getAllLayouts();
     setSavedLayouts(layoutList);
+
+    // const itemList = getAllItems();
+    // setSavedItems(itemList);
   }, [open]);
 
+  const handleAddWidget = () => {
+
+  }
+  
   return (
     <div className='draggableBox'>
     
@@ -90,14 +113,14 @@ const DraggableBox = (): JSX.Element => {
           {
             isEditable ? (
               <>
-                  <button onClick={handleAddWidget}>Add Widget</button>
+                  {/* <button onClick={handleAddWidget}>Add Widget</button> */}
                   <button onClick={onLayoutSave}>Save Layout</button>
               </>
             ) : null
           }
         </div>
         <div className='saved-layout-list'>
-          <h2>Your Saved Layouts</h2>
+          <h2>Saved Layouts</h2>
           {
             savedLayouts.map((layout: any, index: number) => {
               return  (
@@ -106,6 +129,7 @@ const DraggableBox = (): JSX.Element => {
                   key={index}
                   onClick={handlLoadSavedLayout}
                   data-key={layout}
+                  data-items-key={`${layout}-items`}
                 >                  
                   {layout}
                 </div>
@@ -125,14 +149,13 @@ const DraggableBox = (): JSX.Element => {
           cols={{ lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 }}
         >       
           {
-            items.map((key) => {
+            items.map((key: any) => {
               const layoutConfig = searchObject('i', key, layouts.lg);
               if (layoutConfig.length ) {
                 return (
                   <div
                     key={key}
                     className='widget item'
-                    data-grid={{ w: 3, h: 2, x: 0, y: Infinity }}
                   >
                     <Widget
                       id={key}
@@ -170,7 +193,7 @@ const DraggableBox = (): JSX.Element => {
 
 export default DraggableBox;
 
-function getFromLS(key: string) {
+function getFromLS(key: string, isLayout: boolean | null = true): any {
   let ls: any = {};
   if (localStorage) {
     try {
@@ -178,19 +201,31 @@ function getFromLS(key: string) {
       ls = JSON.parse(_storage) || {};
     } catch (e) {}
   }
-  return ls['layout'];
+
+  let _result = Object.keys(ls).length ? ls : false;
+  if (!_result) {
+    return false;
+  }
+
+  if (isLayout === null) {
+    return ls;
+  }
+
+  return isLayout ? ls.layout : ls.items;
 }
 
-function saveToLS(key: string, value: any) {
+function saveToLS(key: string, value: any, isLayout: boolean = true) {
   if (localStorage) {
-    localStorage[key] = JSON.stringify({
-      'layout': value
-    });
+    const _object = isLayout ? {'layout': value} : {'items': value};
+    const _currentKey = isLayout ? 'current' : 'current-items';
 
-    localStorage['current'] = JSON.stringify({
-      'layout': value
-    });
+    localStorage[key] = JSON.stringify(_object);
+    saveDefaultLS(_currentKey, _object);
   }
+}
+
+function saveDefaultLS(currentKey: string, value: any) {
+  localStorage[currentKey] = JSON.stringify(value);
 }
 
 function getAllLayouts(): any[] {
@@ -212,4 +247,25 @@ function getAllLayouts(): any[] {
     } catch (e) {}
   }
   return layouts;
+}
+
+function getAllItems(): any[] {
+  const items: any[] = [];
+  if (localStorage) {
+    try {
+      const _items = Object.keys(localStorage);
+      for (let key in _items) {
+        const _key = _items[key];
+        if (_key !== 'current-items') {
+          let storageValue: any = localStorage.getItem(_key);
+          storageValue = JSON.parse(storageValue);
+          if (storageValue.item) {
+            items.push(_key);
+          }
+        }
+      }
+      
+    } catch (e) {}
+  }
+  return items;
 }
