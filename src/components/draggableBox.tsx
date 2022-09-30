@@ -1,4 +1,5 @@
 // References: https://codesandbox.io/s/dg3tj?file=/src/Content.js:1008-1084
+// https://react-grid-layout.github.io/react-grid-layout/examples/6-dynamic-add-remove.html
 
 import { useEffect, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from "react-grid-layout";
@@ -6,6 +7,7 @@ import Modal from '@mui/material/Modal';
 import BarChart from './widgets/barChart';
 import GaugeChart from './widgets/gaugeChart';
 import LineChart from './widgets/lineChart';
+import AreaChart from './widgets/areaChart';
 import Widget from './widget';
 
 import 'react-grid-layout/css/styles.css';
@@ -14,19 +16,21 @@ import '../styles/draggableBox.scss';
 import { searchObject } from '../helpers/object';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
-const originalItems = ["a", "b", "c"];
+const originalItems = ["area-chart", "bar-chart", "gauge-chart"];
 const initialLayouts = {
   lg: [
-    { w: 6, h: 4, x: 0, y: 0, i: "a", moved: false, static: false },
-    { w: 3, h: 3, x: 9, y: 0, i: "b", moved: false, static: false },
-    { w: 3, h: 3, x: 6, y: 0, i: "c", moved: false, static: false },
+    { w: 6, h: 3, x: 0, y: 0, i: "area-chart", moved: false, static: false },
+    { w: 4, h: 3, x: 9, y: 0, i: "bar-chart", moved: false, static: false },
+    { w: 2, h: 3, x: 6, y: 0, i: "gauge-chart", moved: false, static: false },
+    { w: 3, h: 3, x: 6, y: 0, i: "line-chart", moved: false, static: false },
   ]
 };
 
 const componentList: any = {
-  a: LineChart,
-  b: GaugeChart,
-  c: BarChart,
+  'area-chart': AreaChart,
+  'bar-chart': BarChart,
+  'gauge-chart': GaugeChart,
+  'line-chart': LineChart,
 };
 
 const DraggableBox = (): JSX.Element => {
@@ -95,9 +99,6 @@ const DraggableBox = (): JSX.Element => {
   useEffect(() => {
     const layoutList = getAllLayouts();
     setSavedLayouts(layoutList);
-
-    // const itemList = getAllItems();
-    // setSavedItems(itemList);
   }, [open]);
 
   const handleAddWidget = () => {
@@ -150,7 +151,9 @@ const DraggableBox = (): JSX.Element => {
         >       
           {
             items.map((key: any) => {
+              console.log(key);
               const layoutConfig = searchObject('i', key, layouts.lg);
+              console.log(layoutConfig);
               if (layoutConfig.length ) {
                 return (
                   <div

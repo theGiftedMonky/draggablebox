@@ -4,9 +4,10 @@ import { Close } from '@mui/icons-material';
 import '../styles/widget.scss';
 
 const widgetNames: any = {
-  a: 'Line Chart',
-  b: 'Gauge Chart',
-  c: 'Bar Chart',
+  'area-chart': 'Area Chart',
+  'bar-chart': 'Bar Chart',
+  'gauge-chart': 'Gauge Chart',
+  'line-chart': 'Line Chart'
 }
 
 interface WidgetProps {
